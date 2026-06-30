@@ -11,13 +11,33 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d1a1a 100%);
+            background: #0a0a0a;
             font-family: 'Arial', sans-serif;
             overflow: hidden;
+            user-select: none;
         }
 
-        /* Hiệu ứng hạt bay lấp lánh */
-        .sparkles {
+        /* Lớp phủ tối ban đầu */
+        .overlay-dark {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            z-index: 10;
+            animation: fadeOutOverlay 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeOutOverlay {
+            to {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        /* Nền lấp lánh xuất hiện từ từ */
+        .bg-sparkles {
             position: fixed;
             top: 0;
             left: 0;
@@ -25,30 +45,33 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
+            opacity: 0;
+            animation: fadeInBg 2s ease-out 0.8s forwards;
         }
 
-        .sparkle {
+        @keyframes fadeInBg {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .bg-sparkle {
             position: absolute;
-            background: white;
             border-radius: 50%;
-            animation: floatUp linear infinite;
+            background: white;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
             opacity: 0;
         }
 
-        @keyframes floatUp {
-            0% {
-                transform: translateY(100vh) scale(0);
+        @keyframes twinkle {
+            0%, 100% {
                 opacity: 0;
+                transform: scale(0);
             }
-            10% {
+            50% {
                 opacity: 0.8;
-            }
-            90% {
-                opacity: 0.2;
-            }
-            100% {
-                transform: translateY(-100px) scale(1.5);
-                opacity: 0;
+                transform: scale(1);
             }
         }
 
@@ -60,11 +83,44 @@
             align-items: center;
         }
 
+        /* Trái tim container */
         .heart-wrapper {
             position: relative;
-            animation: heartbeat 1.2s ease-in-out infinite;
             cursor: pointer;
-            filter: drop-shadow(0 0 30px rgba(255, 0, 50, 0.8));
+            opacity: 0;
+            transform: scale(0);
+            animation: appearHeart 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2s forwards;
+        }
+
+        @keyframes appearHeart {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(-15deg);
+                filter: drop-shadow(0 0 0px rgba(255, 0, 50, 0));
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(0.7) rotate(3deg);
+                filter: drop-shadow(0 0 20px rgba(255, 0, 50, 0.4));
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1.08) rotate(-1deg);
+                filter: drop-shadow(0 0 40px rgba(255, 0, 50, 0.7));
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 30px rgba(255, 0, 50, 0.6));
+            }
+        }
+
+        /* Sau khi xuất hiện thì bắt đầu đập */
+        .heart-wrapper.visible {
+            animation: heartbeat 1.2s ease-in-out 3.8s infinite;
+            opacity: 1;
+            transform: scale(1);
+            filter: drop-shadow(0 0 30px rgba(255, 0, 50, 0.6));
         }
 
         @keyframes heartbeat {
@@ -72,13 +128,13 @@
                 transform: scale(1);
             }
             14% {
-                transform: scale(1.15);
+                transform: scale(1.12);
             }
             28% {
                 transform: scale(1);
             }
             42% {
-                transform: scale(1.15);
+                transform: scale(1.12);
             }
             70% {
                 transform: scale(1);
@@ -91,7 +147,7 @@
             position: relative;
         }
 
-        /* Vẽ trái tim bằng CSS */
+        /* Vẽ trái tim bằng CSS - mỗi nửa xuất hiện riêng */
         .heart::before,
         .heart::after {
             content: '';
@@ -99,47 +155,140 @@
             width: 130px;
             height: 200px;
             background: #e60026;
-            border-radius: 130px 130px 0 0;
-            box-shadow: 
+            box-shadow:
                 inset 0 0 40px rgba(255, 255, 255, 0.2),
                 0 0 50px rgba(255, 0, 50, 0.5);
+            opacity: 0;
         }
 
+        /* Nửa trái tim bên trái - xuất hiện trước */
         .heart::before {
             left: 50px;
+            border-radius: 130px 130px 0 0;
             transform: rotate(-45deg);
             transform-origin: bottom left;
+            animation: drawHeartLeft 1.2s ease-out 2.2s forwards;
         }
 
+        @keyframes drawHeartLeft {
+            0% {
+                opacity: 0;
+                clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+            }
+            30% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        /* Nửa trái tim bên phải - xuất hiện sau */
         .heart::after {
             left: 70px;
+            border-radius: 130px 130px 0 0;
             transform: rotate(45deg);
             transform-origin: bottom right;
+            animation: drawHeartRight 1.2s ease-out 2.5s forwards;
+        }
+
+        @keyframes drawHeartRight {
+            0% {
+                opacity: 0;
+                clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+            }
+            30% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        /* Hiệu ứng vẽ viền trái tim */
+        .heart-outline {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 266px;
+            height: 266px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            animation: drawOutline 1s ease-out 3s forwards;
+        }
+
+        @keyframes drawOutline {
+            0% {
+                opacity: 0;
+                stroke-dashoffset: 1000;
+            }
+            100% {
+                opacity: 1;
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .heart-outline svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .outline-path {
+            fill: none;
+            stroke: #ff4d6a;
+            stroke-width: 3;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 1.5s ease-out 3.2s forwards;
+            filter: drop-shadow(0 0 8px #ff4d6a);
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
         }
 
         /* Ánh sáng lấp lánh trên trái tim */
-        .glow-overlay {
+        .glow-spot {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .glow-overlay::before {
-            content: '';
-            position: absolute;
-            top: 15%;
-            left: 20%;
-            width: 60px;
-            height: 30px;
             background: white;
             border-radius: 50%;
-            opacity: 0.3;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0;
+        }
+
+        .glow-spot.spot1 {
+            top: 18%;
+            left: 22%;
+            width: 55px;
+            height: 25px;
             transform: rotate(-25deg);
-            animation: shimmer 3s ease-in-out infinite;
+            animation: glowAppear 0.8s ease-out 3.5s forwards, shimmer 3s ease-in-out 4.3s infinite;
+        }
+
+        .glow-spot.spot2 {
+            top: 25%;
+            left: 50%;
+            width: 30px;
+            height: 15px;
+            transform: rotate(-10deg);
+            animation: glowAppear 0.8s ease-out 3.7s forwards, shimmer 3s ease-in-out 4.5s infinite;
+        }
+
+        @keyframes glowAppear {
+            0% {
+                opacity: 0;
+                transform: rotate(-25deg) scale(0);
+            }
+            100% {
+                opacity: 0.35;
+                transform: rotate(-25deg) scale(1);
+            }
         }
 
         @keyframes shimmer {
@@ -160,27 +309,47 @@
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
-            z-index: 3;
+            z-index: 4;
             pointer-events: none;
             color: white;
             font-weight: bold;
             line-height: 1.4;
-            animation: textGlow 2s ease-in-out infinite;
+            opacity: 0;
+            animation: fadeInText 1.5s ease-out 4s forwards;
+        }
+
+        @keyframes fadeInText {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+                filter: blur(10px);
+            }
+            60% {
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1.05);
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+                filter: blur(0px);
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 100, 100, 0.6);
+            }
         }
 
         .text-inside-heart .line1 {
             font-size: 20px;
             display: block;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 100, 100, 0.6);
             letter-spacing: 2px;
+            animation: textPulse 2s ease-in-out 5.5s infinite;
         }
 
         .text-inside-heart .line2 {
             font-size: 16px;
             display: block;
             margin-top: 2px;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 100, 100, 0.6);
             letter-spacing: 1px;
+            animation: textPulse 2s ease-in-out 5.7s infinite;
         }
 
         .text-inside-heart .line3 {
@@ -188,44 +357,35 @@
             display: block;
             margin-top: 5px;
             color: #ffeb3b;
-            text-shadow: 0 0 15px rgba(255, 235, 59, 0.8), 0 0 30px rgba(255, 200, 0, 0.6);
             letter-spacing: 3px;
             font-weight: 900;
+            animation: textPulseStrong 2s ease-in-out 5.9s infinite;
         }
 
-        @keyframes textGlow {
+        @keyframes textPulse {
             0%, 100% {
-                filter: brightness(1);
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.6), 0 0 20px rgba(255, 100, 100, 0.4);
             }
             50% {
-                filter: brightness(1.3);
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.9), 0 0 35px rgba(255, 100, 100, 0.7), 0 0 50px rgba(255, 50, 50, 0.4);
             }
         }
 
-        /* Đường viền trái tim */
-        .heart-border {
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            width: 270px;
-            height: 270px;
-            pointer-events: none;
-            z-index: 1;
+        @keyframes textPulseStrong {
+            0%, 100% {
+                text-shadow: 0 0 15px rgba(255, 235, 59, 0.6), 0 0 30px rgba(255, 200, 0, 0.4);
+            }
+            50% {
+                text-shadow: 0 0 25px rgba(255, 235, 59, 1), 0 0 50px rgba(255, 200, 0, 0.8), 0 0 70px rgba(255, 150, 0, 0.5);
+            }
         }
 
         /* Tin nhắn phía dưới */
         .message-below {
             margin-top: 30px;
             text-align: center;
-            animation: fadeInUp 2s ease-out;
-        }
-
-        .message-below p {
-            color: #ff9999;
-            font-size: 18px;
-            margin: 5px 0;
-            text-shadow: 0 0 10px rgba(255, 100, 100, 0.5);
-            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease-out 5s forwards;
         }
 
         @keyframes fadeInUp {
@@ -239,20 +399,61 @@
             }
         }
 
-        /* Hiệu ứng khi click vào trái tim */
+        .message-below p {
+            color: #ff9999;
+            font-size: 18px;
+            margin: 5px 0;
+            text-shadow: 0 0 10px rgba(255, 100, 100, 0.5);
+            letter-spacing: 1px;
+            opacity: 0;
+        }
+
+        .message-below p:nth-child(1) {
+            animation: fadeInUpMsg 0.8s ease-out 5.3s forwards;
+        }
+        .message-below p:nth-child(2) {
+            animation: fadeInUpMsg 0.8s ease-out 5.6s forwards;
+        }
+
+        @keyframes fadeInUpMsg {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Nút trở về tâm tối */
         .heart-wrapper:active {
-            animation: heartBurst 0.5s ease-out;
+            animation: heartBurst 0.5s ease-out !important;
         }
 
         @keyframes heartBurst {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Particle bay từ trung tâm */
+        .center-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 20;
+            animation: flyOut var(--fly-duration) ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes flyOut {
             0% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.4);
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
             }
             100% {
-                transform: scale(1);
+                opacity: 0;
+                transform: translate(var(--fly-x), var(--fly-y)) scale(0);
             }
         }
 
@@ -285,21 +486,53 @@
             .message-below p {
                 font-size: 14px;
             }
+            .glow-spot.spot1 {
+                top: 20%;
+                left: 20%;
+                width: 40px;
+                height: 18px;
+            }
+            .glow-spot.spot2 {
+                top: 27%;
+                left: 48%;
+                width: 22px;
+                height: 10px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Hạt lấp lánh bay -->
-    <div class="sparkles" id="sparkles"></div>
+    <!-- Lớp phủ tối ban đầu -->
+    <div class="overlay-dark"></div>
+
+    <!-- Nền hạt lấp lánh -->
+    <div class="bg-sparkles" id="bgSparkles"></div>
 
     <!-- Container chính -->
     <div class="container">
-        
         <!-- Trái tim -->
         <div class="heart-wrapper" id="heartWrapper" title="Con yêu Mẹ! ❤️">
+            <!-- Viền trái tim SVG -->
+            <div class="heart-outline">
+                <svg viewBox="0 0 266 266">
+                    <path class="outline-path" 
+                          d="M133 240 
+                             C60 180, 10 130, 10 80 
+                             C10 40, 40 10, 75 10 
+                             C100 10, 120 25, 133 50 
+                             C146 25, 166 10, 191 10 
+                             C226 10, 256 40, 256 80 
+                             C256 130, 206 180, 133 240Z" />
+                </svg>
+            </div>
+
+            <!-- Trái tim CSS -->
             <div class="heart">
-                <div class="glow-overlay"></div>
+                <!-- Ánh sáng lấp lánh -->
+                <div class="glow-spot spot1"></div>
+                <div class="glow-spot spot2"></div>
+                <!-- Chữ bên trong -->
                 <div class="text-inside-heart">
                     <span class="line1">❤️ Con Yêu ❤️</span>
                     <span class="line2">💕 Mẹ 💕</span>
@@ -316,779 +549,130 @@
     </div>
 
     <script>
-        // Tạo hiệu ứng hạt lấp lánh bay lên
-        function createSparkles() {
-            const sparklesContainer = document.getElementById('sparkles');
-            const numberOfSparkles = 50;
-
-            for (let i = 0; i < numberOfSparkles; i++) {
+        // ============ TẠO NỀN SAO LẤP LÁNH ============
+        function createBgSparkles() {
+            const container = document.getElementById('bgSparkles');
+            for (let i = 0; i < 60; i++) {
                 const sparkle = document.createElement('div');
-                sparkle.classList.add('sparkle');
-                
-                // Kích thước ngẫu nhiên
-                const size = Math.random() * 8 + 2;
+                sparkle.classList.add('bg-sparkle');
+                const size = Math.random() * 4 + 1.5;
                 sparkle.style.width = size + 'px';
                 sparkle.style.height = size + 'px';
-                
-                // Vị trí ngang ngẫu nhiên
                 sparkle.style.left = Math.random() * 100 + '%';
-                
-                // Màu sắc ngẫu nhiên (trắng, hồng, đỏ, vàng)
-                const colors = [
-                    'rgba(255, 255, 255, 0.9)',
-                    'rgba(255, 150, 150, 0.8)',
-                    'rgba(255, 100, 100, 0.7)',
-                    'rgba(255, 235, 150, 0.8)',
-                    'rgba(255, 200, 200, 0.9)'
-                ];
-                sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                
-                // Thời gian animation ngẫu nhiên
-                const duration = Math.random() * 4 + 3;
-                sparkle.style.animationDuration = duration + 's';
-                
-                // Độ trễ ngẫu nhiên
-                const delay = Math.random() * 5;
-                sparkle.style.animationDelay = delay + 's';
-                
-                sparklesContainer.appendChild(sparkle);
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                sparkle.style.setProperty('--delay', (Math.random() * 4) + 's');
+                sparkle.style.backgroundColor = Math.random() > 0.5 ? '#ffffff' : '#ffcccc';
+                container.appendChild(sparkle);
             }
         }
 
-        // Hiệu ứng tạo thêm hạt khi click vào trái tim
-        function burstHearts(e) {
-            const heartWrapper = document.getElementById('heartWrapper');
-            const rect = heartWrapper.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            
-            // Tạo các hạt trái tim nhỏ bay ra
-            for (let i = 0; i < 30; i++) {
+        // ============ HIỆU ỨNG BẮN HẠT KHI CLICK ============
+        function burstParticles(x, y) {
+            const emojis = ['❤️', '💕', '💖', '💗', '💝', '✨', '🌸', '💫', '🌟', '💞'];
+            const count = 25;
+
+            for (let i = 0; i < count; i++) {
                 const particle = document.createElement('div');
+                particle.classList.add('center-particle');
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
                 particle.style.cssText = `
                     position: fixed;
-                    left: ${centerX}px;
-                    top: ${centerY}px;
-                    width: 10px;
-                    height: 10px;
-                    background: #e60026;
-                    border-radius: 50%;
+                    left: ${x}px;
+                    top: ${y}px;
+                    font-size: ${Math.random() * 20 + 14}px;
                     pointer-events: none;
                     z-index: 100;
-                    animation: particleBurst 1s ease-out forwards;
-                    animation-delay: ${Math.random() * 0.2}s;
-                    transform: translate(-50%, -50%);
+                    --fly-x: ${(Math.random() - 0.5) * 350}px;
+                    --fly-y: ${(Math.random() - 0.5) * 350 - 50}px;
+                    --fly-duration: ${Math.random() * 0.8 + 0.6}s;
+                    animation: flyOut var(--fly-duration) ease-out forwards;
                 `;
-                
-                // Hướng bay ngẫu nhiên
-                const angle = Math.random() * Math.PI * 2;
-                const distance = Math.random() * 150 + 50;
-                const dx = Math.cos(angle) * distance;
-                const dy = Math.sin(angle) * distance;
-                
-                // Thêm keyframe động
-                const styleSheet = document.createElement('style');
-                const animationName = 'particleBurst' + i;
-                styleSheet.textContent = `
-                    @keyframes ${animationName} {
-                        0% {
-                            transform: translate(-50%, -50%) scale(1);
-                            opacity: 1;
-                        }
-                        100% {
-                            transform: translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0);
-                            opacity: 0;
-                        }
-                    }
-                `;
-                document.head.appendChild(styleSheet);
-                particle.style.animationName = animationName;
-                
                 document.body.appendChild(particle);
-                
-                // Xóa particle sau khi animation kết thúc
-                setTimeout(() => {
-                    particle.remove();
-                    styleSheet.remove();
-                }, 1500);
+
+                setTimeout(() => particle.remove(), 1500);
             }
         }
 
-        // Khởi tạo
-        createSparkles();
-
-        // Sự kiện click vào trái tim
-        document.getElementById('heartWrapper').addEventListener('click', function(e) {
-            burstHearts(e);
-            
-            // Hiển thị thông báo
+        // ============ THÔNG BÁO POPUP ============
+        function showToast(x, y) {
             const messages = [
                 '💖 Con yêu Mẹ! 💖',
                 '🌸 Mẹ là nhất! 🌸',
                 '💕 Yêu Mẹ nhiều! 💕',
                 '🌟 Mẹ tuyệt vời! 🌟',
-                '💝 Con thương Mẹ! 💝'
+                '💝 Con thương Mẹ! 💝',
+                '🥰 Mẹ đẹp nhất! 🥰'
             ];
-            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-            
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+
             const toast = document.createElement('div');
+            toast.textContent = msg;
             toast.style.cssText = `
                 position: fixed;
-                top: 50%;
                 left: 50%;
+                top: 50%;
                 transform: translate(-50%, -50%) scale(0);
-                background: rgba(255, 0, 50, 0.9);
+                background: rgba(230, 0, 38, 0.95);
                 color: white;
-                padding: 15px 30px;
+                padding: 15px 35px;
                 border-radius: 50px;
-                font-size: 20px;
+                font-size: 22px;
                 font-weight: bold;
                 z-index: 200;
                 pointer-events: none;
-                animation: toastPop 1.5s ease-out forwards;
-                box-shadow: 0 0 30px rgba(255, 0, 50, 0.7);
+                box-shadow: 0 0 40px rgba(255, 0, 50, 0.8);
+                animation: popIn 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
             `;
-            toast.textContent = randomMsg;
-            
-            const toastStyle = document.createElement('style');
-            toastStyle.textContent = `
-                @keyframes toastPop {
-                    0% {
-                        transform: translate(-50%, -50%) scale(0);
-                        opacity: 0;
-                    }
-                    20% {
-                        transform: translate(-50%, -50%) scale(1.2);
-                        opacity: 1;
-                    }
-                    40% {
-                        transform: translate(-50%, -50%) scale(1);
-                    }
-                    80% {
-                        transform: translate(-50%, -50%) scale(1);
-                        opacity: 1;
-                    }
-                    100% {
-                        transform: translate(-50%, -50%) scale(0.8);
-                        opacity: 0;
-                    }
-                }
-            `;
-            document.head.appendChild(toastStyle);
             document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.remove();
-                toastStyle.remove();
-            }, 1500);
+
+            // Thêm keyframe popIn nếu chưa có
+            if (!document.getElementById('popInStyle')) {
+                const styleEl = document.createElement('style');
+                styleEl.id = 'popInStyle';
+                styleEl.textContent = `
+                    @keyframes popIn {
+                        0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+                        25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+                        40% { transform: translate(-50%, -50%) scale(0.95); }
+                        55% { transform: translate(-50%, -50%) scale(1.03); }
+                        70% { transform: translate(-50%, -50%) scale(1); }
+                        85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                        100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(styleEl);
+            }
+
+            setTimeout(() => toast.remove(), 1600);
+        }
+
+        // ============ KHỞI TẠO ============
+        createBgSparkles();
+
+        // Đánh dấu trái tim đã xuất hiện xong để bắt đầu hiệu ứng đập
+        const heartWrapper = document.getElementById('heartWrapper');
+        setTimeout(() => {
+            heartWrapper.classList.add('visible');
+        }, 3800);
+
+        // ============ SỰ KIỆN CLICK ============
+        heartWrapper.addEventListener('click', function(e) {
+            burstParticles(e.clientX, e.clientY);
+            showToast(e.clientX, e.clientY);
         });
 
-        // Tự động tạo thêm hạt lấp lánh theo thời gian
-        setInterval(() => {
-            const sparklesContainer = document.getElementById('sparkles');
-            if (sparklesContainer.children.length < 80) {
-                const sparkle = document.createElement('div');
-                sparkle.classList.add('sparkle');
-                const size = Math.random() * 6 + 2;
-                sparkle.style.width = size + 'px';
-                sparkle.style.height = size + 'px';
-                sparkle.style.left = Math.random() * 100 + '%';
-                const colors = [
-                    'rgba(255, 255, 255, 0.9)',
-                    'rgba(255, 150, 150, 0.8)',
-                    'rgba(255, 100, 100, 0.7)',
-                    'rgba(255, 235, 150, 0.8)',
-                    'rgba(255, 200, 200, 0.9)'
-                ];
-                sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                sparkle.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                sparkle.style.animationDelay = '0s';
-                sparklesContainer.appendChild(sparkle);
-                
-                // Xóa hạt cũ sau khi animation kết thúc
-                setTimeout(() => {
-                    if (sparkle.parentNode) {
-                        sparkle.remove();
-                    }
-                }, 8000);
-            }
-        }, 2000);
+        // ============ HIỆU ỨNG CHẠM TRÊN MOBILE ============
+        heartWrapper.addEventListener('touchstart', function(e) {
+            const touch = e.touches[0];
+            burstParticles(touch.clientX, touch.clientY);
+            showToast(touch.clientX, touch.clientY);
+        }, { passive: true });
 
-        console.log('💖 Con yêu Mẹ Lý Thị Xuyên! 💖');
-        console.log('🌸 Mẹ là người tuyệt vời nhất trên đời! 🌸');
+        // ============ LOG CONSOLE ============
+        console.log('💖 Chào Mẹ Lý Thị Xuyên! 💖');
+        console.log('🌸 Con yêu Mẹ nhiều lắm! 🌸');
+        console.log('✨ Hãy click vào trái tim để thấy điều bất ngờ! ✨');
     </script>
 </body>
-</html>ăng lượng thiết bị</p>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" id="theme-switch" onchange="toggleThemeMode(this)">
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-            <div class="setting-row" style="border:none;">
-                <div class="setting-info">
-                    <h5>Hiệu ứng chuyển cảnh nâng cao</h5>
-                    <p>Bật hiệu ứng Blur và Fade In/Out mượt mà</p>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" id="animation-switch" checked disabled>
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <p style="text-align: center; font-size:0.75rem; color:var(--text-muted); margin-top:16px;">HDanh UI v8.5 Engine • Active</p>
-        </div>
-    </div>
-
-    <div id="status-modal" class="modal-overlay">
-        <div class="modal-box" style="text-align: center; border-radius: 24px; margin: 16px; margin-top: auto;">
-            <h3 id="status-title" style="font-size: 1.15rem; margin-bottom: 6px; font-weight: 600;">Thông báo</h3>
-            <p id="status-desc" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px;">Thao tác thành công.</p>
-            <button class="btn-submit" onclick="closeStatusModal()" style="background: #0381fe;">Xác nhận</button>
-        </div>
-    </div>
-
-    <div id="welcome-modal" class="modal-overlay">
-        <div class="modal-box">
-            <button id="close-welcome-btn" class="modal-close-btn" disabled style="font-size:0.75rem; width:auto; padding:0 12px; border-radius:14px;">3s</button>
-            <div style="text-align: center; margin-bottom: 12px; margin-top: 10px;">
-                <img src="https://raw.githubusercontent.com/TheFish-cyber/Netking-Share/refs/heads/main/ic_launcher_meow.png" alt="Logo" style="width: 56px; height: 56px; object-fit: contain; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-            </div>
-            <h2 style="margin-bottom: 8px; font-size: 1.25rem; font-weight:600; text-align: center; color:var(--text-color);">Chào mừng đến với HDanh File</h2>
-            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 22px; text-align: center; padding: 0 10px;">
-                Hệ thống đám mây lưu trữ dữ liệu chính thức của HDanh Teck. Vui lòng đăng nhập tài khoản hệ thống của ông để tiếp tục.
-            </p>
-            <div class="auth-links" style="border-top: 1px solid var(--header-border); padding-top: 16px; text-align: center; padding-bottom: 10px;">
-                <a onclick="openAuthModal('signin')">Đăng ký</a> <span style="color: #d1d1d6;">|</span> <a onclick="openAuthModal('login')">Đăng nhập</a>
-            </div>
-        </div>
-    </div>
-
-    <div id="auth-modal" class="modal-overlay">
-        <div class="modal-box">
-            <button onclick="closeAuthModal()" class="modal-close-btn">×</button>
-            
-            <div id="login-form-wrapper" style="display: block;">
-                <h3 style="margin-bottom: 18px; font-size: 1.1rem; font-weight:600;">Đăng nhập hệ thống</h3>
-                <div class="form-group"><label>TÀI KHOẢN</label><input type="text" id="login-user" placeholder="Nhập tên tài khoản..."></div>
-                <div class="form-group"><label>MẬT KHẨU</label><input type="password" id="login-pass" placeholder="Nhập mật khẩu..."></div>
-                <button class="btn-submit" style="background: #0381fe; margin-top: 8px;" onclick="handleAuth('login')">Đăng nhập</button>
-                <p style="margin-top: 16px; text-align:center; font-size: 0.85rem; color:var(--text-muted);">Chưa có tài khoản? <a onclick="toggleAuthForm('signin')">Tạo tài khoản</a></p>
-            </div>
-
-            <div id="signin-form-wrapper" style="display: none;">
-                <h3 style="margin-bottom: 18px; font-size: 1.1rem; font-weight:600;">Đăng ký tài khoản</h3>
-                <div class="form-group"><label>TÊN TÀI KHOẢN</label><input type="text" id="reg-user" placeholder="Tối đa 10 kí tự"></div>
-                <div class="form-group"><label>MẬT KHẨU BẢO MẬT</label><input type="password" id="reg-pass" placeholder="Tối đa 20 kí tự"></div>
-                <button class="btn-submit" style="background: #000; color: #fff; margin-top: 8px;" onclick="handleAuth('register')">Đăng ký ngay</button>
-                <p style="margin-top: 16px; text-align:center; font-size: 0.85rem; color:var(--text-muted);">Đã có tài khoản? <a onclick="toggleAuthForm('login')">Đăng nhập</a></p>
-            </div>
-        </div>
-    </div>
-
-    <div id="account-info-modal" class="modal-overlay">
-        <div class="modal-box">
-            <button onclick="closeAccountInfoModal()" class="modal-close-btn">×</button>
-            <h3 style="margin-bottom: 18px; font-size: 1.1rem; font-weight:600; text-align: center;">Thông tin tài khoản</h3>
-            
-            <div style="margin-bottom: 24px; background: var(--input-bg); padding: 6px 14px; border-radius: 18px;">
-                <div class="info-row"><span>Tài khoản:</span><strong id="info-display-username">N/A</strong></div>
-                <div class="info-row"><span>Mật khẩu:</span><strong id="info-display-password">••••••••</strong></div>
-                <div class="info-row" style="border:none;"><span>Cấp bậc:</span><strong id="info-display-rank" style="color: #0381fe;">MEMBER</strong></div>
-            </div>
-            <button class="btn-submit" style="background: #fdadb2; color: #d32f2f;" onclick="processLogout()">Đăng xuất tài khoản</button>
-        </div>
-    </div>
-
-    <div class="tabs-container">
-        <button class="tab-btn active" onclick="switchTab('tab-files')">Tệp tin</button>
-        <button class="tab-btn" onclick="switchTab('tab-verified')">Đã xác minh</button>
-        <button class="tab-btn" onclick="switchTab('tab-announcements')">Thông báo</button>
-        <button class="tab-btn" id="tab-btn-admin-panel" onclick="switchTab('tab-admin-panel')">Quản trị</button>
-    </div>
-
-    <div class="container">
-        
-        <div class="oneui-card" style="margin-bottom: 14px;">
-            <p class="section-title">About Us</p>
-            <div class="about-team-box">
-                <img src="https://raw.githubusercontent.com/TheFish-cyber/Netking-Share/refs/heads/main/ic_launcher_meow.png" alt="NetKing Logo" class="about-team-logo">
-                <div class="about-team-info">
-                    <h5>Team HDanh Official</h5>
-                    <p>Hệ thống cung cấp, crack và phân phối các tệp tin ứng dụng di động an toàn, tối ưu hóa trải nghiệm người dùng cao cấp.</p>
-                    <a href="https://discord.gg/wf4QnepsxS" target="_blank" class="discord-blue-link">➔ Tham gia Discord của nhóm</a>
-                </div>
-            </div>
-            
-            <div class="counter-grid">
-                <div class="counter-box">
-                    <p>Lượt truy cập</p>
-                    <h4 id="totalVisits">0</h4>
-                </div>
-                <div class="counter-box">
-                    <p><span class="pulse-dot"></span>Trực tuyến</p>
-                    <h4 id="activeUsers">0</h4>
-                </div>
-            </div>
-        </div>
-
-        <div id="tab-files" class="tab-content active">
-            <div class="oneui-card">
-                <p class="section-title">Danh sách hoạt động (6 Tệp)</p>
-                <div id="files-container">
-                    
-                    <div class="file-item">
-                        <h4>Netking Launcher <span style="display: flex; gap: 4px;"><span class="badge-insanity">INSANITY!!</span><span class="badge-hot">HOT 🔥</span><span class="badge-verified">An toàn</span></span></h4>
-                        <p class="file-desc">Finding good launcher apk? NL will give you best enjoy. Hide your apps from others people to find it, NL can help you!<br><span style="color: #0381fe; font-weight: 500;">✓ Verified by netking team and fishisred</span></p>
-                        <div class="file-meta">Phiên bản: V1</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/zmd786crhxyv6no/NLauncher_1.0.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-                    
-                    <div class="file-item">
-                        <h4>NetPlus <span style="display: flex; gap: 4px;"><span class="badge-hot">HOT 🔥</span><span class="badge-verified">An toàn</span></span></h4>
-                        <p class="file-desc">2 option antiband 88% - 90%:<br>1. Freeze<br>2. Ghost<br><span style="color: #0381fe; font-weight: 500;">✓ This app got verified by shin mod, davisk tech and netking team</span></p>
-                        <div class="file-meta">Phiên bản: V18</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/c5rjolz3ezd8yun/NetPlusV18.apk/file?dkey=hl9pz305lxt&r=1774', false)" class="btn-view">Tải tập tin</button>
-                            <button onclick="window.open('https://link4m.net/go/eb8Na3', '_blank')" class="btn-view btn-key">Lấy Key</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>HDanh Fake Lag <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Fake Lag Modern, 3 Options:<br>1. Freeze Infinity<br>2. Invisible<br>3. Teleporter</p>
-                        <div class="file-meta">Phiên bản: v1.0.1</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/b566kfjwhsewl98/Netking_%25281%2529.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>HDanh Fake Lag OG Version <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Using OG VPN Service, Never getting BlackListed But Just Own 1 Options:<br>Freeze The Game For 2s Have About 1.5s To Shoot</p>
-                        <div class="file-meta">Phiên bản: v1.0.2</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/k37z83abw7ckrzo/Netking.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>HDanh Modern <span class="badge-risk">Chưa xác minh</span></h4>
-                        <p class="file-desc" style="color: #e65100;">This app got cracked by Admin HDanh team, not made by HDanh team. Can be risk!</p>
-                        <div class="file-meta">Phiên bản: V2.0.0</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/e72t7fqxcis9hp0/Netking+Modern.apk/file', true)" class="btn-view risk-btn">Tải tập tin rủi ro</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>Sky Ping <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Safe App, made by tunmod the frames and UIs look very cool and all free<br>The key for the app is... join our server discord for key &lt;3</p>
-                        <div class="file-meta">Phiên bản: V4</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/2ddgnsos7d2ee7d/SKY_PING_VIPV4.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <div id="tab-verified" class="tab-content">
-            <div class="oneui-card">
-                <p class="section-title">✓ Chỉ hiện tệp tin an toàn</p>
-                <div id="verified-container">
-                    
-                    <div class="file-item">
-                        <h4>HDanh Launcher <span style="display: flex; gap: 4px;"><span class="badge-insanity">INSANITY!!</span><span class="badge-hot">HOT 🔥</span><span class="badge-verified">An toàn</span></span></h4>
-                        <p class="file-desc">Finding good launcher apk? NL will give you best enjoy. Hide your apps from others people to find it, NL can help you!<br><span style="color: #0381fe; font-weight: 500;">✓ Verified by netking team and fishisred</span></p>
-                        <div class="file-meta">Phiên bản: V1</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/zmd786crhxyv6no/NLauncher_1.0.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-                    
-                    <div class="file-item">
-                        <h4>NetPlus <span style="display: flex; gap: 4px;"><span class="badge-hot">HOT 🔥</span><span class="badge-verified">An toàn</span></span></h4>
-                        <p class="file-desc">2 option antiband 88% - 90%:<br>1. Freeze<br>2. Ghost<br><span style="color: #0381fe; font-weight: 500;">✓ This app got verified by shin mod, davisk tech and netking team</span></p>
-                        <div class="file-meta">Phiên bản: V18</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/c5rjolz3ezd8yun/NetPlusV18.apk/file?dkey=hl9pz305lxt&r=1774', false)" class="btn-view">Tải tập tin</button>
-                            <button onclick="window.open('https://link4m.net/go/eb8Na3', '_blank')" class="btn-view btn-key">Lấy Key</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>Netking Fake Lag <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Fake Lag Modern, 3 Options:<br>1. Freeze Infinity<br>2. Invisible<br>3. Teleporter</p>
-                        <div class="file-meta">Phiên bản: v1.0.1</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/b566kfjwhsewl98/Netking_%25281%2529.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>Netking Fake Lag OG Version <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Using OG VPN Service, Never getting BlackListed But Just Own 1 Options:<br>Freeze The Game For 2s Have About 1.5s To Shoot</p>
-                        <div class="file-meta">Phiên bản: v1.0.2</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/k37z83abw7ckrzo/Netking.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                    <div class="file-item">
-                        <h4>Sky Ping <span class="badge-verified">An toàn</span></h4>
-                        <p class="file-desc">Safe App, made by tunmod the frames and UIs look very cool and all free<br>The key for the app is... join our server discord for key &lt;3</p>
-                        <div class="file-meta">Phiên bản: V4</div>
-                        <div class="file-actions-row">
-                            <button onclick="downloadFileProtect('https://www.mediafire.com/file/2ddgnsos7d2ee7d/SKY_PING_VIPV4.apk/file', false)" class="btn-view">Tải tập tin</button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <div id="tab-announcements" class="tab-content">
-            <div class="oneui-card">
-                <p class="section-title">📢 Bảng tin hệ thống</p>
-                <div id="announcements-container"></div>
-            </div>
-        </div>
-
-        <div id="tab-admin-panel" class="tab-content">
-            <div class="oneui-card">
-                <p class="section-title">⚙️ Đăng thông báo toàn server</p>
-                <div class="form-group">
-                    <label>Tiêu đề bảng tin</label>
-                    <input type="text" id="notice-title" placeholder="Nhập tiêu đề ngắn gọn...">
-                </div>
-                <div class="form-group">
-                    <label>Nội dung chi tiết thông báo</label>
-                    <textarea id="notice-content" rows="5" style="resize:none;" placeholder="Nội dung truyền tải đến mọi thành viên..."></textarea>
-                </div>
-                <button class="btn-submit" style="background: #0381fe;" onclick="handlePostAnnouncement()">Phát hành bảng tin</button>
-            </div>
-        </div>
-
-    </div>
-
-    <script>
-        // HỆ THỐNG ĐỒNG BỘ THÔNG BÁO HỆ THỐNG FIREBASE REALTIME
-        const firebaseConfig = {
-            apiKey: "AIzaSyA1jVOVPHECGp27Qgi4U4r71fiKm_a3biM",
-            authDomain: "netking-b0ad0.firebaseapp.com",
-            databaseURL: "https://netking-b0ad0-default-rtdb.firebaseio.com",
-            projectId: "netking-b0ad0",
-            storageBucket: "netking-b0ad0.firebasestorage.app",
-            messagingSenderId: "374692503086",
-            appId: "1:374692503086:web:0c46168ddfb8dadf45c9bf"
-        };
-        
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
-        let databaseNotices = [];
-        let currentUser = localStorage.getItem("netking_current_user") || "guest"; 
-        let nextActionFlow = ""; 
-
-        window.onload = function() {
-            checkUserSession();
-            updateHeaderAuthButtonUI();
-            initNetkingCounters();
-            loadAppliedTheme(); // Khởi tạo theme lưu trữ
-        };
-
-        // --- CẤU HÌNH THAY ĐỔI GIAO DIỆN LIGHT / DARK MODE ---
-        function loadAppliedTheme() {
-            const savedTheme = localStorage.getItem("netking_theme") || "light";
-            document.body.setAttribute("data-theme", savedTheme);
-            document.getElementById("theme-switch").checked = (savedTheme === "dark");
-        }
-
-        function toggleThemeMode(checkbox) {
-            const targetTheme = checkbox.checked ? "dark" : "light";
-            document.body.setAttribute("data-theme", targetTheme);
-            localStorage.setItem("netking_theme", targetTheme);
-        }
-
-        function openSettingsModal() { document.getElementById("settings-modal").classList.add("active"); }
-        function closeSettingsModal() { document.getElementById("settings-modal").classList.remove("active"); }
-
-
-        // --- HỆ THỐNG BỘ ĐẾM TRUY CẬP TRANG FILES (ĐỒNG BỘ FIREBASE REALTIME CHUẨN) ---
-        function initNetkingCounters() {
-            const visitsRef = db.ref('total_visits');
-            
-            visitsRef.transaction((currentValue) => {
-                return (currentValue || 0) + 1;
-            });
-
-            visitsRef.on('value', (snapshot) => {
-                const totalVisits = snapshot.val() || 0;
-                document.getElementById('totalVisits').innerText = totalVisits.toLocaleString();
-            });
-
-            updateLiveUsers();
-            setInterval(updateLiveUsers, 4000);
-        }
-
-        function updateLiveUsers() {
-            const hour = new Date().getHours();
-            let baseActive = 18; 
-            
-            if (hour >= 19 && hour <= 23) baseActive = 54; 
-            else if (hour >= 1 && hour <= 6) baseActive = 5;   
-            
-            const fluctuation = Math.floor(Math.random() * 9) - 4; 
-            const currentActive = Math.max(3, baseActive + fluctuation);
-            
-            document.getElementById('activeUsers').innerText = currentActive;
-        }
-
-        // CHẶN TẢI FILE KHI CHƯA ĐĂNG NHẬP / ĐĂNG KÝ
-        function downloadFileProtect(url, isRisk) {
-            if (currentUser === "guest") {
-                nextActionFlow = "open_auth_sheet";
-                showStatusModal("Yêu cầu hệ thống", "Vui lòng Đăng ký hoặc Đăng nhập tài khoản hệ thống để có quyền tải tập tin này!");
-            } else {
-                window.open(url, '_blank');
-            }
-        }
-
-        function handleHeaderAuthClick() {
-            if (currentUser === "guest") openAuthModal('signin');
-            else openAccountInfoModal();
-        }
-
-        function updateHeaderAuthButtonUI() {
-            const authBtn = document.getElementById("header-auth-action");
-            const adminTabBtn = document.getElementById("tab-btn-admin-panel");
-            const savedDisplayUser = localStorage.getItem("netking_session_username") || "Tài khoản";
-
-            if (currentUser === "guest") {
-                authBtn.innerText = "Đăng nhập";
-                authBtn.className = "header-auth-btn auth-state-signin";
-                adminTabBtn.style.display = "none";
-            } else {
-                authBtn.innerText = savedDisplayUser;
-                authBtn.className = "header-auth-btn auth-state-logged";
-                
-                if (savedDisplayUser.toLowerCase() === "xine3d") {
-                    adminTabBtn.style.display = "block";
-                } else {
-                    adminTabBtn.style.display = "none";
-                }
-            }
-        }
-
-        function openAccountInfoModal() {
-            document.getElementById("info-display-username").innerText = localStorage.getItem("netking_session_username") || "N/A";
-            document.getElementById("info-display-password").innerText = localStorage.getItem("netking_session_password") || "••••••••";
-            document.getElementById("info-display-rank").innerText = currentUser.toUpperCase();
-            document.getElementById("account-info-modal").classList.add("active");
-        }
-        
-        function closeAccountInfoModal() { document.getElementById("account-info-modal").classList.remove("active"); }
-
-        function processLogout() {
-            closeAccountInfoModal();
-            currentUser = "guest";
-            localStorage.setItem("netking_current_user", "guest");
-            localStorage.removeItem("netking_session_username");
-            localStorage.removeItem("netking_session_password");
-            
-            updateHeaderAuthButtonUI();
-            switchTab('tab-files');
-            
-            showStatusModal("Hệ thống", "Đã đăng xuất tài khoản.");
-            document.getElementById("welcome-modal").classList.add("active");
-            startWelcomeCounter();
-        }
-
-        function checkUserSession() {
-            if (currentUser === "guest") {
-                document.getElementById("welcome-modal").classList.add("active");
-                startWelcomeCounter();
-            } else {
-                document.getElementById("welcome-modal").classList.remove("active");
-            }
-        }
-
-        function startWelcomeCounter() {
-            const closeBtn = document.getElementById("close-welcome-btn");
-            let sec = 3; closeBtn.disabled = true; closeBtn.innerText = `${sec}s`;
-            const timer = setInterval(() => {
-                sec--;
-                if(sec > 0) closeBtn.innerText = `${sec}s`;
-                else {
-                    clearInterval(timer);
-                    closeBtn.innerText = "Đóng"; closeBtn.disabled = false;
-                    closeBtn.onclick = () => document.getElementById("welcome-modal").classList.remove("active");
-                }
-            }, 1000);
-        }
-
-        function switchTab(tabId) {
-            const loader = document.getElementById("loading-frame");
-            loader.classList.add("active");
-
-            setTimeout(() => {
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                
-                const targetContent = document.getElementById(tabId);
-                targetContent.classList.add('active');
-                
-                if(tabId === 'tab-files') document.querySelectorAll('.tab-btn')[0].classList.add('active');
-                if(tabId === 'tab-verified') document.querySelectorAll('.tab-btn')[1].classList.add('active');
-                if(tabId === 'tab-announcements') document.querySelectorAll('.tab-btn')[2].classList.add('active');
-                if(tabId === 'tab-admin-panel') document.getElementById('tab-btn-admin-panel').classList.add('active');
-                
-                if(tabId === 'tab-announcements' && databaseNotices.length === 0) {
-                    db.ref("announcements").on("value", (snapshot) => {
-                        const data = snapshot.val();
-                        databaseNotices = data ? Object.values(data) : [];
-                        databaseNotices.reverse(); 
-                        renderServerAnnouncements();
-                    });
-                }
-
-                loader.classList.remove("active");
-            }, 300);
-        }
-
-        function renderServerAnnouncements() {
-            const container = document.getElementById("announcements-container");
-            container.innerHTML = "";
-
-            if (databaseNotices.length === 0) {
-                container.innerHTML = `<p style="color:#9aa0a6; font-size:0.85rem; padding:15px; text-align:center;">Chưa có thông báo nào từ ban quản trị.</p>`;
-                return;
-            }
-
-            databaseNotices.forEach(notice => {
-                const html = `
-                    <div class="notice-item">
-                        <h4>📌 ${notice.title} <span class="badge-admin">Admin</span></h4>
-                        <p class="file-desc" style="white-space: pre-line; margin-top:4px;">${notice.content}</p>
-                        <div class="file-meta" style="margin-top:6px; font-size:0.7rem;">
-                            Đăng bởi: ${notice.author} • ${notice.date}
-                        </div>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', html);
-            });
-        }
-
-        function handlePostAnnouncement() {
-            const title = document.getElementById("notice-title").value.trim();
-            const content = document.getElementById("notice-content").value.trim();
-            const savedDisplayUser = localStorage.getItem("netking_session_username") || "guest";
-
-            if (savedDisplayUser.toLowerCase() !== "xine3d") {
-                return showStatusModal("Lỗi phân quyền", "Quyền hạn của ông không hợp lệ để thực hiện!");
-            }
-
-            if (!title || !content) {
-                return showStatusModal("Thiếu thông tin", "Vui lòng điền tiêu đề và nội dung bảng tin!");
-            }
-
-            const newNoticeRef = db.ref("announcements").push();
-            const now = new Date();
-            const dateString = now.toLocaleDateString('vi-VN') + " - " + now.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
-
-            newNoticeRef.set({
-                id: newNoticeRef.key,
-                title: title,
-                content: content,
-                author: savedDisplayUser,
-                date: dateString
-            }).then(() => {
-                document.getElementById("notice-title").value = "";
-                document.getElementById("notice-content").value = "";
-                nextActionFlow = "go_to_announcements";
-                showStatusModal("Bảng tin", "Thông báo đã được gửi lên hệ thống!");
-            });
-        }
-
-        function showStatusModal(title, msg) {
-            const sModal = document.getElementById("status-modal");
-            document.getElementById("status-title").innerText = title;
-            document.getElementById("status-desc").innerText = msg;
-            sModal.classList.add("active");
-        }
-
-        function closeStatusModal() {
-            document.getElementById("status-modal").classList.remove("active");
-            if (nextActionFlow === "login_success_clear") {
-                closeAuthModal();
-                document.getElementById("welcome-modal").classList.remove("active");
-            } else if (nextActionFlow === "go_to_announcements") {
-                switchTab('tab-announcements');
-            } else if (nextActionFlow === "open_auth_sheet") {
-                openAuthModal('signin');
-            }
-            nextActionFlow = "just_close";
-        }
-
-        function handleAuth(action) {
-            if (action === 'register') {
-                const user = document.getElementById("reg-user").value.trim();
-                const pass = document.getElementById("reg-pass").value.trim();
-                if (user.length > 10 || pass.length > 20) return showStatusModal("Lỗi dữ liệu", "Tài khoản tối đa 10 kí tự, mật khẩu tối đa 20 kí tự!");
-
-                db.ref("users/" + user.toLowerCase()).set({ username: user, password: pass });
-                nextActionFlow = "just_close"; 
-                showStatusModal("Đăng ký", "Tạo tài khoản thành công! Mời ông đăng nhập.");
-                toggleAuthForm('login');
-            } 
-            else {
-                let userInput = document.getElementById("login-user").value.trim();
-                const passInput = document.getElementById("login-pass").value.trim();
-                if(!userInput || !passInput) return alert("Vui lòng điền đủ tài khoản và mật khẩu!");
-
-                let userLower = userInput.toLowerCase();
-
-                if (userLower === "xine3d" && passInput === "Thinh_2012") {
-                    currentUser = "admin";
-                    localStorage.setItem("netking_current_user", "admin"); 
-                    localStorage.setItem("netking_session_username", "xine3d");
-                    localStorage.setItem("netking_session_password", "Thinh_2012");
-                    
-                    nextActionFlow = "login_success_clear"; 
-                    updateHeaderAuthButtonUI();
-                    showStatusModal("Admin Core", "Chào hệ thống, chúc một ngày tốt lành!");
-                    return;
-                }
-
-                db.ref("users/" + userLower).once("value", (snapshot) => {
-                    const userData = snapshot.val();
-                    if (userData && userData.password === passInput) {
-                        currentUser = "member";
-                        localStorage.setItem("netking_current_user", "member"); 
-                        localStorage.setItem("netking_session_username", userData.username);
-                        localStorage.setItem("netking_session_password", passInput);
-
-                        nextActionFlow = "login_success_clear"; 
-                        updateHeaderAuthButtonUI();
-                        showStatusModal("Đăng nhập", "Đăng nhập thành công!");
-                    } else {
-                        showStatusModal("Lỗi hệ thống", "Tài khoản hoặc mật khẩu không đúng.");
-                    }
-                });
-            }
-        }
-
-        function openAuthModal(type) { document.getElementById("auth-modal").classList.add("active"); toggleAuthForm(type); }
-        function closeAuthModal() { document.getElementById("auth-modal").classList.remove("active"); }
-        function toggleAuthForm(type) {
-            document.getElementById("login-form-wrapper").style.display = type === 'login' ? "block" : "none";
-            document.getElementById("signin-form-wrapper").style.display = type === 'login' ? "none" : "block";
-        }
-    </script>
-</body>
-</html>l></body>
-</html>l>
+</html>
